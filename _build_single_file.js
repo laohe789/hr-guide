@@ -61,9 +61,16 @@ if (html.includes(noticeImg)) html = html.replace(noticeImg, "'" + toDataUri('at
 
 // 7. 内联 data.js（防 </script> 提前闭合）
 data = data.replace(/<\/script>/gi, '<\\/script>');
-const dataScript = '<script src="data.js?v=20261120"></script>';
+const dataScript = '<script src="data.js?v=20261201"></script>';
 if (!html.includes(dataScript)) throw new Error('未找到 data.js 引用');
 html = html.replace(dataScript, '<script>\n' + data + '\n</script>');
+
+// 7b. 生育津贴独立页 → data URI 内嵌（竞赛版保持离线可用）
+const maternityPath = path.join(ROOT, 'maternity.html');
+if (fs.existsSync(maternityPath)) {
+  const maternityUri = 'data:text/html;base64,' + fs.readFileSync(maternityPath).toString('base64');
+  html = html.split('src="maternity.html"').join('src="' + maternityUri + '"');
+}
 
 // 8. 源码顶部声明：让评审 AI 一打开源码就看到自包含与安全说明
 const notice = [

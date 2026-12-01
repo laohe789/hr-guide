@@ -141,6 +141,7 @@
 
   .tab-content { display: none; }
   .tab-content.active { display: block; animation: fadeIn 0.25s; }
+  .maternity-embed { width: 100%; height: calc(100vh - 168px); min-height: 680px; border: 1px solid #e6d5ff; border-radius: 14px; background: #fff; display: block; }
 
   @keyframes fadeIn {
     from { opacity: 0; transform: translateY(6px); }
@@ -601,6 +602,7 @@
 .module-card.card-teal    { background: #e8faf3; border: 1px solid #c5f0de; }
 .module-card.card-indigo  { background: #eef2ff; border: 1px solid #c7d2fe; }
 .module-card.card-sky     { background: #eaf6ff; border: 1px solid #bfe4fb; }
+.module-card.card-lilac   { background: #f7f0ff; border: 1px solid #e6d5ff; }
 
 .module-icon {
   width: 58px;
@@ -627,6 +629,7 @@
 .icon-teal   { background: #b5f0dd; }
 .icon-indigo { background: #c7d2fe; }
 .icon-sky    { background: #a9def7; }
+.icon-lilac  { background: #e2ccff; }
 
 .module-name {
   font-size: 16px;
@@ -1985,6 +1988,11 @@
         <div class="module-name">商业保险</div>
         <div class="module-desc">补充医疗保障</div>
       </div>
+      <div class="module-card card-lilac" data-module="maternity" onclick="navigateTo('maternity')">
+        <div class="module-icon icon-lilac">🤰</div>
+        <div class="module-name">生育津贴</div>
+        <div class="module-desc">申领 · 测算 · HR操作</div>
+      </div>
       <div class="module-card card-coral" data-module="resign" onclick="navigateTo('resign')">
         <div class="module-icon icon-coral">🚪</div>
         <div class="module-name">我要离职</div>
@@ -2053,6 +2061,7 @@
   <div class="tab-content" id="tab-leave"></div>
   <div class="tab-content" id="tab-it_guide"></div>
   <div class="tab-content" id="tab-insurance"></div>
+  <div class="tab-content" id="tab-maternity"></div>
   <div class="tab-content" id="tab-more"></div>
 
 </div>
@@ -2113,7 +2122,7 @@
   </div>
 </div>
 
-<script src="data.js?v=20261120"></script>
+<script src="data.js?v=20261201"></script>
 <script>
 // ============================================================
 //  📝 内容编辑区
@@ -2340,7 +2349,8 @@ function switchViewMode(mode) {
                        currentDetailModule === 'attendance' ? 'attendance' :
                        currentDetailModule === 'leave' ? 'leave' :
                        currentDetailModule === 'it_guide' ? 'it_guide' :
-                       currentDetailModule === 'insurance' ? 'insurance' : 'resign';
+                       currentDetailModule === 'insurance' ? 'insurance' :
+                       currentDetailModule === 'maternity' ? 'maternity' : 'resign';
     const target = document.getElementById('tab-' + tabKey);
     if (mode === 'classic') {
       tabMap[tabKey].render(target);
@@ -2361,7 +2371,13 @@ function renderModuleCards(moduleKey, container) {
   else if (moduleKey === 'leave') renderLeaveCards(container);
   else   if (moduleKey === 'it_guide') renderItCards(container);
   else if (moduleKey === 'insurance') renderInsuranceCards(container);
+  else if (moduleKey === 'maternity') renderMaternityPage(container);
   else if (moduleKey === 'more') renderMorePage(container);
+}
+
+// ====== 生育津贴：保留原 HTML 全部交互，内嵌为独立页面 ======
+function renderMaternityPage(container) {
+  container.innerHTML = '<iframe class="maternity-embed" src="maternity.html" title="生育津贴员工指引与HR操作手册"></iframe>';
 }
 
 // ====== 「更多」汇总/常用页 ======
@@ -3493,6 +3509,7 @@ const tabMap = {
   leave: { render: renderLeaveClassic, locked: false },
   it_guide: { render: renderItClassic, locked: false },
   insurance: { render: renderInsuranceClassic, locked: false },
+  maternity: { render: renderMaternityPage, locked: false },
   more: { render: renderMorePage, locked: false }
 };
 
@@ -3567,6 +3584,7 @@ function switchToDetail(moduleKey) {
                  moduleKey === 'leave' ? 'leave' :
                  moduleKey === 'it_guide' ? 'it_guide' :
                  moduleKey === 'insurance' ? 'insurance' :
+                 moduleKey === 'maternity' ? 'maternity' :
                  moduleKey === 'more' ? 'more' : 'resign';
 
   // 进入考勤模块时重置子模块
@@ -3592,13 +3610,16 @@ function switchToDetail(moduleKey) {
     renderModuleCards(moduleKey, target);
   }
 
-  // 初始化搜索框（more 汇总页无模块内搜索，隐藏）
-  if (moduleKey === 'more') {
-    detailReturnToMore = false;
+  // 初始化搜索框（more 汇总页、生育津贴独立页无模块内搜索，隐藏）
+  if (moduleKey === 'more' || moduleKey === 'maternity') {
+    if (moduleKey === 'more') detailReturnToMore = false;
     document.getElementById('detail-search-wrap').style.display = 'none';
   } else {
     initDetailSearch(moduleKey);
   }
+
+  // 生育津贴页保留原 HTML 自带导航，隐藏站点视图切换按钮
+  document.getElementById('view-toggle').style.display = (moduleKey === 'maternity') ? 'none' : '';
 
   updateCatBackBtn();
 
@@ -3884,7 +3905,20 @@ const HOME_SEARCH_MODULE_META = {
   account: { label: '账号', color: '#6d5dd3' },
   promotion: { label: '转正', color: '#c79a16' },
   resign: { label: '离职', color: '#e0675a' },
+  maternity: { label: '生育', color: '#c4692f' },
 };
+
+// 生育津贴页为独立HTML，搜索入口在此维护（内容摘自《生育津贴SOP_员工指引与HR操作手册》）
+const MATERNITY_SEARCH = [
+  { keyword: '生育津贴新规', detail: '2025年12月1日起生育或施行计划生育手术的，由职工本人申请，医保基金直接打到本人银行卡；此前生育的仍按原渠道由公司申请发放，不要重复申请。' },
+  { keyword: '生育津贴申领流程', detail: '在穗好办APP/小程序搜索「生育津贴支付」，依次完成打开APP、进入事项、填写资料、签署《信息采集表》、上传病历资料、提交并截图保存业务受理号六步。' },
+  { keyword: '生育津贴申请材料', detail: '本人身份证/社保卡、出院记录（住院需盖章）、门诊病历（门诊生育/手术）、含休假建议的病历（未满4个月流产）、本人广州开户I类储蓄卡。' },
+  { keyword: '产假天数', detail: '顺产98+80=178天；难产98+30=128天，奖励假另计80天；多胞胎每多1个婴儿加15天。流产按怀孕月数分别为15/30/45天，怀孕满7个月死胎、早产不成活为75天。' },
+  { keyword: '生育津贴计算器', detail: '页面内置测算工具：填写单位上年度月平均工资、本人产假工资基数、分娩情形等，可查看生育津贴、产假工资与补差结果。' },
+  { keyword: '生育津贴和产假工资', detail: '津贴按单位上年度职工月平均工资÷30×计发天数计算，免征个税；奖励假80天工资由公司按正常工作时间工资支付，照常计税。津贴低于产假工资标准的差额由公司补足。' },
+  { keyword: 'HR确认书', detail: 'HRBP须在员工休产假前完成《生育津贴申请与工资支付方式确认》面签，确认津贴本人申领、个人社保公积金由公司代垫并从应付款抵扣、差额补发时点。' },
+  { keyword: '生育津贴受理号', detail: '提交成功后显示SY开头的业务受理号，请立刻截图并发给HRBP，用于查进度、核对金额和补差核算凭证归档。' },
+];
 
 let homeSearchIndex = null;
 
@@ -3905,6 +3939,9 @@ function buildGlobalSearchIndex() {
   if (typeof insuranceData !== 'undefined') {
     for (const c of insuranceData.categories) for (const it of c.items)
       idx.push({ text: c.label + ' ' + it.keyword + ' ' + stripHtml(it.detail), cat: c.label, catKey: c.key, keyword: it.keyword, detail: it.detail, module: 'insurance' });
+  }
+  for (const e of MATERNITY_SEARCH) {
+    idx.push({ text: e.keyword + ' ' + e.detail, cat: '生育津贴', keyword: e.keyword, detail: e.detail, module: 'maternity' });
   }
   if (typeof accountData !== 'undefined') {
     for (const s of accountData.steps) {
