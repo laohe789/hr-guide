@@ -61,7 +61,7 @@ if (html.includes(noticeImg)) html = html.replace(noticeImg, "'" + toDataUri('at
 
 // 7. 内联 data.js（防 </script> 提前闭合）
 data = data.replace(/<\/script>/gi, '<\\/script>');
-const dataScript = '<script src="data.js?v=20261201e"></script>';
+const dataScript = '<script src="data.js?v=20261202"></script>';
 if (!html.includes(dataScript)) throw new Error('未找到 data.js 引用');
 html = html.replace(dataScript, '<script>\n' + data + '\n</script>');
 
