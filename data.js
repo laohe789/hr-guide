@@ -1447,10 +1447,6 @@ const attendanceDocRaw = [
     "heading": false
   },
   {
-    "type": `image`,
-    "src": `attendance_img/att_06.png`
-  },
-  {
     "type": `text`,
     "content": `请登录网页端OA——知识平台——搜索制度《广州市悦汇城商业经营管理有限公司员工休假管理指引(A0)》查看不同情况可以休多少天假`,
     "bold": false,
